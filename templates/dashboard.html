@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block title %} - Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-4">
+    <!-- Current Location Display -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-map-marker-alt me-2 text-danger"></i>
+                            Current Location: <span id="current-location-display">All Areas</span>
+                        </h5>
+                    </div>
+                    <div class="text-muted small" id="data-updated-time">
+                        Last data refresh: {{ current_time_manila }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4 dashboard-row">
+        <!-- Temperature Gauge -->
+        <div class="col-md-4 col-lg-2 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-temperature-high me-2"></i>Temperature
+                    </h5>
+                    <div class="gauge-container">
+                        <div class="gauge" id="temperature-gauge">
+                            <div class="gauge-value">--</div>
+                            <div class="gauge-label">°C</div>
+                        </div>
+                    </div>
+                    <div class="text-muted small" id="temp-updated">Last updated: --</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Humidity Percentage -->
+        <div class="col-md-4 col-lg-2 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-tint me-2"></i>Humidity
+                    </h5>
+                    <div class="gauge-container">
+                        <div class="gauge" id="humidity-gauge">
+                            <div class="gauge-value">--</div>
+                            <div class="gauge-label">%</div>
+                        </div>
+                    </div>
+                    <div class="text-muted small" id="humidity-updated">Last updated: --</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Rainfall Indicator -->
+        <div class="col-md-4 col-lg-2 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-cloud-rain me-2"></i>Rainfall
+                    </h5>
+                    <div class="gauge-container">
+                        <div class="gauge" id="rainfall-gauge">
+                            <div class="gauge-value">--</div>
+                            <div class="gauge-label">mm</div>
+                        </div>
+                    </div>
+                    <div class="text-muted small" id="rainfall-updated">Last updated: --</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Water Level Meter -->
+        <div class="col-md-4 col-lg-2 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-water me-2"></i>Water Level
+                    </h5>
+                    <div class="gauge-container">
+                        <div class="gauge" id="water-level-gauge">
+                            <div class="gauge-value">--</div>
+                            <div class="gauge-label">m</div>
+                        </div>
+                    </div>
+                    <div class="text-muted small" id="water-level-updated">Last updated: --</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Wind Speed Dial -->
+        <div class="col-md-4 col-lg-2 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-wind me-2"></i>Wind Speed
+                    </h5>
+                    <div class="gauge-container">
+                        <div class="gauge" id="wind-speed-gauge">
+                            <div class="gauge-value">--</div>
+                            <div class="gauge-label">km/h</div>
+                        </div>
+                    </div>
+                    <div class="text-muted small" id="wind-speed-updated">Last updated: --</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alerts Status -->
+        <div class="col-md-4 col-lg-2 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Alert Status
+                    </h5>
+                    <div class="gauge-container">
+                        <div id="alert-status" class="alert-status">
+                            <div id="status-icon" class="status-icon">
+                                <i class="fas fa-check-circle fa-3x text-success"></i>
+                            </div>
+                            <div id="status-text" class="status-text">Normal</div>
+                        </div>
+                    </div>
+                    <div class="text-muted small" id="alerts-count">No active alerts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4 dashboard-row">
+        <!-- Map Visualization -->
+        <div class="col-lg-7 col-xxl-8 mb-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-map-marked-alt me-2"></i>Flood Risk Map
+                        </h5>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-light active" id="btn-risk-zones">Risk Zones</button>
+                            <button type="button" class="btn btn-light" id="btn-sensors">Sensors</button>
+                            <button type="button" class="btn btn-light" id="btn-barangays">Barangays</button>
+                            <button type="button" class="btn btn-light" id="btn-heatmap">Heatmap</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-header bg-light">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-6 mb-2 mb-md-0">
+                                    <div class="input-group">
+                                        <label class="input-group-text" for="municipality-selector"><i class="fas fa-city"></i></label>
+                                        <select class="form-select" id="municipality-selector">
+                                            <option value="">All Municipalities</option>
+                                            <!-- Municipality options will be populated dynamically -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <label class="input-group-text" for="barangay-selector"><i class="fas fa-map-marker-alt"></i></label>
+                                        <select class="form-select" id="barangay-selector">
+                                            <option value="">All Barangays</option>
+                                            <!-- Barangay options will be populated dynamically -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                            <button class="btn btn-sm btn-outline-primary" id="reset-map-view">
+                                <i class="fas fa-sync-alt me-1"></i> Reset View
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" id="focus-selected-barangay" disabled>
+                                <i class="fas fa-search-location me-1"></i> Focus Selected
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div id="flood-map" style="height: 450px; min-height: 450px; max-height: 70vh;"></div>
+                </div>
+                <div class="card-footer">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="map-legend" id="risk-zones-legend">
+                                <span class="me-3"><i class="fas fa-circle text-success me-1"></i> Low Risk</span>
+                                <span class="me-3"><i class="fas fa-circle text-warning me-1"></i> Medium Risk</span>
+                                <span class="me-3"><i class="fas fa-circle text-danger me-1"></i> High Risk</span>
+                            </div>
+                            <div class="map-legend d-none" id="heatmap-legend">
+                                <div class="d-flex align-items-center">
+                                    <span class="me-2">Intensity:</span>
+                                    <div class="heatmap-gradient me-1" style="width: 150px; height: 10px; background: linear-gradient(to right, rgba(0,255,255,0.7), #00ffff, #0088ff, #0000ff, #8800ff, #ff00ff, #ff0088, #ff0000);"></div>
+                                    <span class="ms-1">High</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <small class="text-muted">Last updated: <span id="map-last-updated">--</span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Data Charts -->
+        <div class="col-lg-5 col-xxl-4 mb-3">
+            <div class="card shadow-sm h-100" style="overflow: hidden;">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-line me-2"></i>Environmental Data Trends
+                        </h5>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-light dropdown-toggle" type="button" id="chartDropdown" data-bs-toggle="dropdown">
+                                24 Hours
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="chartDropdown">
+                                <li><a class="dropdown-item chart-period" data-days="1" href="#">24 Hours</a></li>
+                                <li><a class="dropdown-item chart-period" data-days="7" href="#">7 Days</a></li>
+                                <li><a class="dropdown-item chart-period" data-days="30" href="#">30 Days</a></li>
+                                <li><a class="dropdown-item chart-period" data-days="365" href="#">1 Year</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="chartTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="temperature-tab" data-bs-toggle="tab" data-bs-target="#temperature-chart-panel" type="button" role="tab">Temperature</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="rainfall-tab" data-bs-toggle="tab" data-bs-target="#rainfall-chart-panel" type="button" role="tab">Rainfall</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="water-level-tab" data-bs-toggle="tab" data-bs-target="#water-level-chart-panel" type="button" role="tab">Water Level</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content mt-3" id="chartTabsContent">
+                        <div class="tab-pane fade show active" id="temperature-chart-panel" role="tabpanel">
+                            <div class="chart-container">
+                                <canvas id="temperature-chart" class="chart-canvas"></canvas>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <button class="btn btn-sm btn-outline-primary reset-zoom" data-chart="temperature-chart">
+                                    <i class="fas fa-search-minus me-1"></i> Reset Zoom
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary export-chart" data-chart="temperature-chart">
+                                    <i class="fas fa-download me-1"></i> Export
+                                </button>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="rainfall-chart-panel" role="tabpanel">
+                            <div class="chart-container">
+                                <canvas id="rainfall-chart" class="chart-canvas"></canvas>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <button class="btn btn-sm btn-outline-primary reset-zoom" data-chart="rainfall-chart">
+                                    <i class="fas fa-search-minus me-1"></i> Reset Zoom
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary export-chart" data-chart="rainfall-chart">
+                                    <i class="fas fa-download me-1"></i> Export
+                                </button>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="water-level-chart-panel" role="tabpanel">
+                            <div class="chart-container">
+                                <canvas id="water-level-chart" class="chart-canvas"></canvas>
+                            </div>
+                            <div class="d-flex justify-content-between mt-2">
+                                <button class="btn btn-sm btn-outline-primary reset-zoom" data-chart="water-level-chart">
+                                    <i class="fas fa-search-minus me-1"></i> Reset Zoom
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary export-chart" data-chart="water-level-chart">
+                                    <i class="fas fa-download me-1"></i> Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Municipal Barangays Section -->
+    <div class="row mb-4 dashboard-row" id="municipal-barangays-section">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list-alt me-2"></i>Barangays in <span id="selected-municipality-name">Selected Municipality</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="municipality-barangays-container">
+                        <div class="text-center py-4 text-muted" id="no-municipality-selected">
+                            <i class="fas fa-info-circle fa-3x mb-3"></i>
+                            <h5>No municipality selected</h5>
+                            <p>Please select a municipality to view its barangays.</p>
+                        </div>
+                        
+                        <div id="municipality-barangays-list" class="d-none">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 row-cols-xxl-6 g-3" id="municipality-barangay-cards">
+                                <!-- Barangay cards will be populated here by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Flood Alerts Section -->
+    <div class="row mb-4 dashboard-row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>Active Flood Alerts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="alerts-container">
+                        <div class="text-center py-5 text-muted" id="no-alerts">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <h5>No active alerts at this time</h5>
+                            <p>The system is monitoring environmental conditions continuously.</p>
+                        </div>
+                        
+                        <div id="alerts-list" class="d-none">
+                            <!-- Alerts will be populated here by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Affected Barangays Section -->
+    <div class="row mb-4 dashboard-row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>Barangays Affected by Floods
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="affected-barangays-container">
+                        <div class="text-center py-4 text-muted" id="no-affected-barangays">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <h5>No barangays currently affected</h5>
+                            <p>There are no areas currently affected by flood alerts.</p>
+                        </div>
+                        
+                        <div id="affected-barangays-list" class="d-none">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 row-cols-xxl-6 g-3" id="barangay-cards">
+                                <!-- Barangay cards will be populated here by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/map.js"></script>
+<script src="/static/js/map_chart_sync.js"></script>
+
+<!-- direct fetch removed: dashboard.js is the canonical sensor-data fetcher -->
+
+<script>
+// Export chart as image
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.export-chart').forEach(button => {
+        button.addEventListener('click', function() {
+            const chartName = this.getAttribute('data-chart');
+            const chart = Chart.getChart(chartName);
+            if (chart) {
+                const link = document.createElement('a');
+                link.href = chart.toBase64Image();
+                link.download = `${chartName}-${new Date().toISOString().split('T')[0]}.png`;
+                link.click();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
